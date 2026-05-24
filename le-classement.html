@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Le Classement">
+  <meta name="theme-color" content="#0096C7">
+  <title>Le Classement</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--cream:#EFF9FF;--blue:#0096C7;--blue2:#48CAE4;--teal:#06C68F;--orange:#FF6B35;--yellow:#FFD166;--purple:#7B2FBE;--dark:#1C1C2E;--shadow:0 8px 32px rgba(0,150,199,.12)}
+body{background:var(--cream);font-family:'DM Sans',sans-serif;overflow-x:hidden}
+#app{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px 70px;
+  background-image:radial-gradient(circle at 15% 15%,rgba(0,150,199,.1) 0%,transparent 50%),
+                   radial-gradient(circle at 85% 80%,rgba(6,198,143,.08) 0%,transparent 50%)}
+.logo{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(1.6rem,5vw,2.3rem);color:var(--dark);letter-spacing:-1px;text-align:center;margin-bottom:4px}
+.logo span{color:var(--blue)}
+.tagline{font-size:.88rem;color:#999;text-align:center;margin-bottom:22px}
+.card{background:#fff;border-radius:24px;padding:26px 22px;box-shadow:var(--shadow);width:100%;max-width:480px;border:2px solid rgba(0,150,199,.08)}
+.card-title{font-family:'Fraunces',serif;font-weight:700;font-size:1.35rem;color:var(--dark);margin-bottom:18px}
+label{display:block;font-size:.83rem;font-weight:600;color:#666;margin-bottom:5px}
+input[type=text],textarea{width:100%;padding:11px 15px;border-radius:12px;border:2px solid #DCEEF5;font-family:'DM Sans',sans-serif;font-size:.97rem;color:var(--dark);outline:none;transition:border .2s;background:#F5FBFF}
+input[type=text]:focus,textarea:focus{border-color:var(--blue);background:#fff}
+textarea{resize:none;min-height:88px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 18px;border-radius:13px;border:none;font-family:'DM Sans',sans-serif;font-size:.97rem;font-weight:600;cursor:pointer;transition:all .16s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:not(:disabled):hover{background:#007aaa;box-shadow:0 5px 18px rgba(0,150,199,.35)}
+.btn-secondary{background:var(--yellow);color:var(--dark)}
+.btn-secondary:hover{background:#ffc940}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-teal:hover{background:#05b07c}
+.btn-outline{background:transparent;color:var(--dark);border:2px solid #DCEEF5}
+.btn-outline:hover{border-color:var(--blue);background:#F0F9FF}
+.stack{display:flex;flex-direction:column;gap:10px}
+.divider{height:1px;background:#EDF5F9;margin:18px 0}
+.add-row{display:flex;gap:8px;margin-bottom:14px}
+.add-row input{flex:1}
+.add-row .btn{width:auto;padding:11px 18px;border-radius:12px;flex-shrink:0}
+.player-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#F5FBFF;border:2px solid #DCEEF5;margin-bottom:8px}
+.player-name-txt{font-weight:600;font-size:.95rem;color:var(--dark);flex:1}
+.rm-btn{width:28px;height:28px;border-radius:50%;border:none;background:#EDF5F9;color:#AAA;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rm-btn:hover{background:#FFE0DC;color:#E05252}
+.choice-btn{display:flex;align-items:center;gap:14px;padding:15px 16px;border-radius:15px;border:2px solid #DCEEF5;background:#fff;cursor:pointer;transition:all .18s;text-align:left;width:100%;font-family:'DM Sans',sans-serif;margin-bottom:10px}
+.choice-btn:hover{border-color:var(--blue);box-shadow:0 4px 16px rgba(0,150,199,.12)}
+.choice-icon{font-size:1.7rem;flex-shrink:0}
+.choice-label{font-weight:600;font-size:.97rem;color:var(--dark)}
+.choice-desc{font-size:.79rem;color:#999;margin-top:2px}
+.theme-bubble{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border-radius:18px;padding:16px 20px;font-family:'Fraunces',serif;font-weight:700;font-size:1.2rem;line-height:1.4;margin-bottom:18px;box-shadow:0 6px 20px rgba(0,150,199,.28);position:relative;overflow:hidden;text-align:center}
+.theme-bubble::before{content:'★';position:absolute;top:-10px;right:14px;font-size:4rem;color:rgba(255,255,255,.12);line-height:1}
+.note-reveal{display:flex;flex-direction:column;align-items:center;gap:6px;margin:20px 0}
+.note-ring{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue2));display:flex;align-items:center;justify-content:center;box-shadow:0 8px 28px rgba(0,150,199,.35)}
+.note-number{font-family:'Fraunces',serif;font-weight:900;font-size:3.2rem;color:#fff;line-height:1}
+.note-label{font-size:.82rem;color:#888;font-weight:500}
+.note-hint{font-size:.8rem;color:#AAA;text-align:center;margin-top:4px;font-style:italic}
+.turn-badge{display:inline-flex;align-items:center;gap:8px;background:var(--purple);color:#fff;padding:5px 13px;border-radius:20px;font-size:.83rem;font-weight:600;margin-bottom:14px}
+.progress-dots{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
+.dot{width:8px;height:8px;border-radius:50%;background:#DDD;transition:all .2s}
+.dot.done{background:var(--teal)}
+.dot.active{background:var(--blue);transform:scale(1.4)}
+.pass-screen{text-align:center;padding:10px 0}
+.pass-name{font-family:'Fraunces',serif;font-weight:700;font-size:1.5rem;color:var(--dark);margin-bottom:6px}
+.pass-sub{font-size:.88rem;color:#999;margin-bottom:24px;line-height:1.5}
+/* Mode toggle */
+.mode-toggle{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.mode-card{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;border:2.5px solid #DCEEF5;background:#F5FBFF;cursor:pointer;transition:all .18s}
+.mode-card.selected{border-color:var(--blue);background:linear-gradient(135deg,#E8F6FF,#D5EFFA);box-shadow:0 4px 16px rgba(0,150,199,.15)}
+.mode-card-icon{font-size:1.8rem;flex-shrink:0}
+.mode-card-label{font-weight:700;font-size:.95rem;color:var(--dark)}
+.mode-card-desc{font-size:.78rem;color:#888;margin-top:2px}
+.mode-card.selected .mode-card-label{color:var(--blue)}
+.mode-check{width:22px;height:22px;border-radius:50%;border:2px solid #DCEEF5;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:auto;font-size:.8rem;transition:all .2s}
+.mode-card.selected .mode-check{background:var(--blue);border-color:var(--blue);color:#fff}
+/* Ranking */
+.ranker-banner{background:linear-gradient(135deg,#FFD166,#FFAA33);border-radius:16px;padding:14px 16px;margin-bottom:18px;display:flex;align-items:center;gap:12px;box-shadow:0 5px 18px rgba(255,209,102,.32)}
+.ranker-name{font-family:'Fraunces',serif;font-size:1.2rem;font-weight:700;color:var(--dark)}
+.ranker-lbl{font-size:.78rem;color:#666}
+.rank-item{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:2px solid #DCEEF5;background:#F5FBFF;margin-bottom:8px;cursor:grab;user-select:none;transition:all .18s}
+.rank-item.dragging{opacity:.5;border-color:var(--blue);background:#EAF6FF}
+.rank-item.drag-over{border-color:var(--blue);background:#D8F0FF;transform:scale(1.02)}
+.rank-pos{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rank-answer{font-weight:600;font-size:.9rem;color:var(--dark);flex:1;min-width:0}
+.drag-handle{color:#CCC;font-size:1.2rem;flex-shrink:0}
+/* Note picker */
+.note-picker{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid #EDF5F9}
+.note-btn{width:32px;height:32px;border-radius:8px;border:2px solid #DCEEF5;background:#fff;font-family:'DM Sans',sans-serif;font-weight:700;font-size:.85rem;color:var(--dark);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.note-btn:hover{border-color:var(--blue);background:#EAF6FF}
+.note-btn.picked{background:var(--blue);border-color:var(--blue);color:#fff}
+/* Results */
+.score-banner{background:linear-gradient(135deg,var(--blue),var(--blue2));border-radius:16px;padding:18px;text-align:center;color:#fff;margin-bottom:18px;box-shadow:0 6px 22px rgba(0,150,199,.28)}
+.score-big{font-family:'Fraunces',serif;font-size:2.2rem;font-weight:900}
+.score-lbl{font-size:.83rem;opacity:.8;margin-top:2px}
+.result-item{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;margin-bottom:9px;border:2px solid transparent}
+.result-item.perfect{background:#EDFFF7;border-color:#A8F0D4}
+.result-item.close{background:#FFF8E6;border-color:#FFE08A}
+.result-item.wrong{background:#FFF2F0;border-color:#FFCCC4}
+.result-note{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1rem;color:#fff;flex-shrink:0}
+.result-body{flex:1;min-width:0}
+.result-answer-txt{font-weight:600;font-size:.9rem;color:var(--dark)}
+.result-player{font-size:.75rem;color:#888;margin-top:1px}
+.result-note-compare{font-size:.75rem;margin-top:3px;font-weight:600}
+.result-badges{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
+.rbadge{font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:5px}
+.badge-perfect{background:#EDFFF7;color:#05A071}
+.badge-close{background:#FFF8E6;color:#CC8800}
+.badge-wrong{background:#FFF2F0;color:#E05252}
+.score-row{display:flex;gap:12px;margin-bottom:18px}
+.score-box{flex:1;background:#F5FBFF;border:2px solid #DCEEF5;border-radius:14px;padding:12px;text-align:center}
+.score-box-num{font-family:'Fraunces',serif;font-weight:900;font-size:1.8rem;color:var(--blue)}
+.score-box-lbl{font-size:.72rem;color:#888;margin-top:2px}
+.fade-in{animation:fi .28s ease}
+@keyframes fi{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.confetti{text-align:center;font-size:2.6rem;margin-bottom:10px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 20px;border-radius:12px;font-size:.86rem;font-weight:600;z-index:999;white-space:nowrap;display:none;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.install-banner{background:linear-gradient(135deg,#1C1C2E,#2D2D44);color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:20px;display:flex;align-items:center;gap:12px;width:100%;max-width:480px}
+.install-banner p{font-size:.85rem;flex:1;line-height:1.4}
+.install-btn{padding:10px 16px;background:var(--blue);color:#fff;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.85rem;cursor:pointer;flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<script>
+// ═══════════════════════════════════════════════════════════
+// THEME BANK
+// ═══════════════════════════════════════════════════════════
+const THEMES=["Personnage badass","Personnage mignon","Super-héros","Méchant de film","Animal","Personnage de dessin animé","Personnage historique","Chanteur / chanteuse","Plat de cuisine","Voiture","Sport","Film","Série TV","Pays","Ville","Monument","Métier","Animal de compagnie","Fruit","Légume","Boisson","Dessert","Jeu vidéo","Personnage de manga","Acteur / actrice","Sportif(ve)","Inventeur(trice)","Explorateur(trice)","Créature fantastique","Super-pouvoir","Instrument de musique","Style musical","Personnage de conte de fées","Dieu / déesse mythologique","Pirate","Ninja","Robot","Alien","Dinosaure","Animal marin","Arme légendaire","Objet magique","Pouvoir de sorcier","Gadget d'espion","Moyen de transport","Planète","Étoile / constellation","Époque historique","Style vestimentaire","Danse"];
+let _usedT=[];
+function getRandTheme(){if(_usedT.length>=THEMES.length)_usedT=[];const rem=THEMES.filter((_,i)=>!_usedT.includes(i));const idx=Math.floor(Math.random()*rem.length);const t=rem[idx];_usedT.push(THEMES.indexOf(t));return t}
+
+// ═══════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════
+const COLORS=['#0096C7','#06C68F','#7B2FBE','#FF6B35','#E63946','#F4A261','#F72585','#2A9D8F','#9B5DE5','#4CC9F0'];
+const NOTE_COLORS=['#E05252','#E07A52','#E09A52','#E0C052','#B8C052','#84C052','#52C07A','#52B8A0','#5298C0','#5270C0'];
+const ac=i=>COLORS[i%COLORS.length];
+const nc=n=>NOTE_COLORS[Math.min(n-1,9)];
+const ini=n=>(n||'?')[0].toUpperCase();
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const shuffle=a=>[...a].sort(()=>Math.random()-.5);
+function assignNotes(count){return shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,count)}
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+const S={
+  phase:'setup',
+  players:[],nameInput:'',
+  theme:'',customTheme:'',
+  notes:{},
+  writerIdx:0,answerInput:'',showNote:false,
+  answers:{},
+  rankerIdx:0,
+  rankMode:'order', // 'order' | 'notes'
+  rankOrder:[],     // [playerName,...] ordered by ranker
+  noteGuesses:{},   // {playerName: number} ranker's note guesses
+  installPrompt:null,showInstall:false,
+};
+function set(u){Object.assign(S,u);render()}
+
+// ═══════════════════════════════════════════════════════════
+// AVATAR
+// ═══════════════════════════════════════════════════════════
+function avHTML(name,size,ci,extra=''){
+  return`<div style="width:${size}px;height:${size}px;border-radius:50%;background:${ac(ci)};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:${Math.round(size*.4)}px;color:#fff;flex-shrink:0;${extra}">${ini(name)}</div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════
+let _tt;
+function showToast(msg){const el=document.getElementById('toast');el.textContent=msg;el.style.display='block';clearTimeout(_tt);_tt=setTimeout(()=>el.style.display='none',2600)}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════════
+function render(){
+  document.getElementById('app').innerHTML=`
+    <div class="logo">Le <span>Classement</span></div>
+    <div class="tagline">Qui mérite vraiment sa note ? 🎯</div>
+    ${S.showInstall?`<div class="install-banner"><span style="font-size:1.8rem">📲</span><p><strong>Installer l'application</strong><br>Ajoutez-la à votre écran d'accueil !</p><button class="install-btn" id="install-btn">Installer</button></div>`:''}
+    ${renderPhase()}
+  `;
+  document.getElementById('install-btn')?.addEventListener('click',()=>{if(S.installPrompt){S.installPrompt.prompt();set({showInstall:false})}});
+  if(S.phase==='rank')initDrag();
+}
+
+function renderPhase(){
+  if(S.phase==='setup')    return renderSetup();
+  if(S.phase==='theme')    return renderTheme();
+  if(S.phase==='prewrite') return renderPreWrite();
+  if(S.phase==='write')    return renderWrite();
+  if(S.phase==='prerank')  return renderPreRank();
+  if(S.phase==='rank')     return renderRank();
+  if(S.phase==='results')  return renderResults();
+  return'';
+}
+
+// ── Setup ────────────────────────────────────────────────────
+function renderSetup(){
+  const atMax=S.players.length>=10;
+  return`<div class="card fade-in">
+    <div class="card-title">👥 Les joueurs</div>
+    <div class="add-row">
+      <input id="ni" type="text" placeholder="Prénom du joueur" value="${esc(S.nameInput)}"
+        oninput="S.nameInput=this.value" onkeydown="if(event.key==='Enter')addPlayer()" ${atMax?'disabled':''}>
+      <button class="btn btn-teal" onclick="addPlayer()" ${atMax?'disabled':''}>+</button>
+    </div>
+    ${S.players.map((p,i)=>`<div class="player-row">${avHTML(p,36,i)}<div class="player-name-txt" style="margin-left:4px">${esc(p)}</div><button class="rm-btn" onclick="removePlayer('${esc(p)}')">×</button></div>`).join('')}
+    ${atMax?`<p style="font-size:.8rem;color:#AAA;text-align:center;margin-bottom:12px">Maximum 10 joueurs</p>`:''}
+    <div class="divider"></div>
+    <button class="btn btn-primary" ${S.players.length<2?'disabled':''} onclick="goTheme()">
+      ${S.players.length<2?'Ajoutez au moins 2 joueurs':`C'est parti avec ${S.players.length} joueurs →`}
+    </button>
+  </div>`;
+}
+
+// ── Theme ─────────────────────────────────────────────────────
+function renderTheme(){
+  return`<div class="card fade-in">
+    <div class="card-title">🎨 Le thème</div>
+    <button class="choice-btn" onclick="genTheme()">
+      <span class="choice-icon">🎲</span>
+      <div><div class="choice-label">Thème aléatoire</div><div class="choice-desc">Pioche parmi 50 thèmes originaux</div></div>
+    </button>
+    ${S.theme?`<div style="margin-bottom:16px">
+      <div class="theme-bubble">${esc(S.theme)}</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline" style="flex:1;padding:10px" onclick="genTheme()">🔄 Autre</button>
+        <button class="btn btn-primary" style="flex:2" onclick="startWriting()">C'est parti ! →</button>
+      </div>
+    </div>`:''}
+    <div class="divider"></div>
+    <label>✏️ Ou écrivez votre propre thème</label>
+    <input type="text" placeholder="Ex: personnage badass…" value="${esc(S.customTheme)}"
+      oninput="S.customTheme=this.value" onkeydown="if(event.key==='Enter'&&S.customTheme.trim())useCustomTheme()">
+    ${S.customTheme.trim()?`<button class="btn btn-secondary" style="margin-top:10px" onclick="useCustomTheme()">Utiliser ce thème →</button>`:''}
+  </div>`;
+}
+
+// ── Pre-write ─────────────────────────────────────────────────
+function renderPreWrite(){
+  const writer=S.players[S.writerIdx];
+  return`<div class="card fade-in">
+    <div class="progress-dots">${S.players.map((_,i)=>`<div class="dot ${i<S.writerIdx?'done':i===S.writerIdx?'active':''}"></div>`).join('')}</div>
+    <div class="pass-screen">
+      ${avHTML(writer,80,S.writerIdx,'box-shadow:0 6px 24px rgba(0,0,0,.15)')}
+      <div class="pass-name">${esc(writer)}</div>
+      <div class="pass-sub">Passe le téléphone à ${esc(writer)} !<br>Les autres ne regardent pas 🙈</div>
+      <button class="btn btn-primary" style="max-width:280px;margin:0 auto" onclick="set({phase:'write',showNote:false,answerInput:''})">Je suis prêt →</button>
+    </div>
+  </div>`;
+}
+
+// ── Write ─────────────────────────────────────────────────────
+function renderWrite(){
+  const writer=S.players[S.writerIdx];
+  const note=S.notes[writer];
+  return`<div class="card fade-in">
+    <div class="progress-dots">${S.players.map((_,i)=>`<div class="dot ${i<S.writerIdx?'done':i===S.writerIdx?'active':''}"></div>`).join('')}</div>
+    <div class="turn-badge">${avHTML(writer,22,S.writerIdx)} Ta note secrète</div>
+    ${!S.showNote
+      ?`<div style="text-align:center;margin:20px 0">
+          <button class="btn btn-outline" style="max-width:260px;margin:0 auto" onclick="set({showNote:true})">👁 Révéler ma note</button>
+          <p style="font-size:.78rem;color:#CCC;margin-top:10px">Assure-toi que personne ne regarde !</p>
+        </div>`
+      :`<div class="note-reveal">
+          <div class="note-ring"><div class="note-number">${note}</div></div>
+          <div class="note-label">Ta note secrète sur 10</div>
+          <div class="note-hint">Thème : <strong>${esc(S.theme)}</strong></div>
+        </div>`}
+    ${S.showNote?`
+      <label>Écris un(e) ${esc(S.theme)} qui correspond à ta note ${note}/10</label>
+      <textarea id="ans-ta" placeholder="Ta réponse ici…"
+        oninput="S.answerInput=this.value;document.getElementById('ans-ok').disabled=!this.value.trim()"
+      >${esc(S.answerInput)}</textarea>
+      <button id="ans-ok" class="btn btn-primary" style="margin-top:12px"
+        ${!S.answerInput.trim()?'disabled':''} onclick="submitAnswer()">Valider →</button>`:''}
+    <p style="font-size:.74rem;color:#CCC;text-align:center;margin-top:12px">${S.writerIdx+1} / ${S.players.length}</p>
+  </div>`;
+}
+
+// ── Pre-rank (mode choice) ─────────────────────────────────────
+function renderPreRank(){
+  const ranker=S.players[S.rankerIdx];
+  return`<div class="card fade-in">
+    <div class="pass-screen">
+      <div style="font-size:2.5rem;margin-bottom:14px">🏆</div>
+      ${avHTML(ranker,80,S.rankerIdx,'box-shadow:0 6px 24px rgba(0,0,0,.15)')}
+      <div class="pass-name">${esc(ranker)}</div>
+      <div class="pass-sub" style="margin-bottom:20px">Tu es le classeur !<br>Choisis ton mode de jeu :</div>
+    </div>
+    <div class="mode-toggle">
+      <div class="mode-card ${S.rankMode==='order'?'selected':''}" onclick="set({rankMode:'order'})">
+        <div class="mode-card-icon">🔢</div>
+        <div style="flex:1">
+          <div class="mode-card-label">Remettre dans l'ordre</div>
+          <div class="mode-card-desc">Tu tries les réponses du moins au plus ${esc(S.theme)}</div>
+        </div>
+        <div class="mode-check">${S.rankMode==='order'?'✓':''}</div>
+      </div>
+      <div class="mode-card ${S.rankMode==='notes'?'selected':''}" onclick="set({rankMode:'notes'})">
+        <div class="mode-card-icon">🎯</div>
+        <div style="flex:1">
+          <div class="mode-card-label">Ordre + Deviner les notes</div>
+          <div class="mode-card-desc">Tu tries ET tu devines la note exacte de chaque réponse</div>
+        </div>
+        <div class="mode-check">${S.rankMode==='notes'?'✓':''}</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="startRanking()">Commencer →</button>
+  </div>`;
+}
+
+// ── Rank ───────────────────────────────────────────────────────
+function renderRank(){
+  const ranker=S.players[S.rankerIdx];
+  const withNotes=S.rankMode==='notes';
+  return`<div class="card fade-in">
+    <div class="card-title">🔀 Classe les réponses !</div>
+    <div class="ranker-banner">
+      ${avHTML(ranker,44,S.rankerIdx)}
+      <div><div class="ranker-lbl">Du moins au plus :</div><div class="ranker-name">${esc(S.theme)}</div></div>
+    </div>
+    ${withNotes?`<p style="font-size:.8rem;color:#888;margin-bottom:4px;text-align:center">Glisse pour trier + choisir la note de chaque réponse</p>`
+    :`<p style="font-size:.8rem;color:#888;margin-bottom:4px;text-align:center">Glisse les réponses pour les réordonner</p>`}
+    <div class="rank-items" id="rank-list">
+      ${S.rankOrder.map((name,i)=>`
+        <div class="rank-item" draggable="true" data-idx="${i}" id="ri-${i}">
+          <div class="rank-pos">${i+1}</div>
+          <div style="flex:1;min-width:0">
+            <div class="rank-answer">${esc(S.answers[name])}</div>
+            ${withNotes?`<div class="note-picker">
+              ${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="note-btn ${S.noteGuesses[name]===n?'picked':''}" onclick="pickNote('${esc(name)}',${n})">${n}</button>`).join('')}
+            </div>`:''}
+          </div>
+          <div class="drag-handle">⠿</div>
+        </div>`).join('')}
+    </div>
+    <div style="display:flex;gap:6px;font-size:.75rem;color:#AAA;justify-content:center;margin-bottom:16px">
+      <span>1 = le moins ${esc(S.theme)}</span><span>·</span><span>${S.rankOrder.length} = le plus ${esc(S.theme)}</span>
+    </div>
+    <button class="btn btn-primary" ${withNotes&&Object.keys(S.noteGuesses).length<S.players.length?'disabled':''} onclick="submitRanking()">
+      ${withNotes&&Object.keys(S.noteGuesses).length<S.players.length?`Choisissez encore ${S.players.length-Object.keys(S.noteGuesses).length} note(s)…`:'Révéler les résultats 🎉'}
+    </button>
+  </div>`;
+}
+
+// ── Results ───────────────────────────────────────────────────
+function renderResults(){
+  const withNotes=S.rankMode==='notes';
+  const actualOrder=[...S.players].sort((a,b)=>S.notes[a]-S.notes[b]);
+  let orderCorrect=0,noteCorrect=0;
+  const items=actualOrder.map((name,actualPos)=>{
+    const rankPos=S.rankOrder.indexOf(name);
+    const diff=Math.abs(rankPos-actualPos);
+    const orderPerfect=diff===0,orderClose=diff===1;
+    if(orderPerfect)orderCorrect++;
+    const guessedNote=S.noteGuesses[name];
+    const realNote=S.notes[name];
+    const notePerfect=guessedNote===realNote;
+    const noteClose=guessedNote&&Math.abs(guessedNote-realNote)===1;
+    if(notePerfect)noteCorrect++;
+    return{name,actualPos,rankPos,orderPerfect,orderClose,guessedNote,realNote,notePerfect,noteClose};
+  });
+  const ranker=S.players[S.rankerIdx];
+
+  return`<div class="card fade-in">
+    <div class="confetti">${orderCorrect===S.players.length?'🏆':orderCorrect>=Math.ceil(S.players.length/2)?'🎉':'😅'}</div>
+    ${withNotes?`<div class="score-row">
+      <div class="score-box"><div class="score-box-num">${orderCorrect}/${S.players.length}</div><div class="score-box-lbl">Ordre correct</div></div>
+      <div class="score-box"><div class="score-box-num">${noteCorrect}/${S.players.length}</div><div class="score-box-lbl">Notes exactes</div></div>
+    </div>`
+    :`<div class="score-banner"><div class="score-big">${orderCorrect}/${S.players.length}</div><div class="score-lbl">bonnes positions pour ${esc(ranker)}</div></div>`}
+    <div class="card-title" style="margin-bottom:4px">Les vraies notes 👀</div>
+    <p style="font-size:.8rem;color:#AAA;margin-bottom:14px">Du moins au plus <strong>${esc(S.theme)}</strong></p>
+    ${items.map(({name,actualPos,rankPos,orderPerfect,orderClose,guessedNote,realNote,notePerfect,noteClose})=>{
+      const ci=S.players.indexOf(name);
+      const cls=orderPerfect?'perfect':orderClose?'close':'wrong';
+      return`<div class="result-item ${cls}">
+        <div class="result-note" style="background:${nc(realNote)}">${realNote}</div>
+        ${avHTML(name,34,ci)}
+        <div class="result-body">
+          <div class="result-answer-txt">${esc(S.answers[name])}</div>
+          <div class="result-player">${esc(name)} · classé en position ${rankPos+1}</div>
+          ${withNotes&&guessedNote?`<div class="result-note-compare" style="color:${notePerfect?'#05A071':noteClose?'#CC8800':'#E05252'}">
+            Note devinée : ${guessedNote} ${notePerfect?'✓ exact':noteClose?'~ proche':'✗ raté'}
+          </div>`:''}
+        </div>
+        <div class="result-badges">
+          <div class="rbadge ${orderPerfect?'badge-perfect':orderClose?'badge-close':'badge-wrong'}">${orderPerfect?'✓ ordre':orderClose?'~ ordre':'✗ ordre'}</div>
+          ${withNotes&&guessedNote?`<div class="rbadge ${notePerfect?'badge-perfect':noteClose?'badge-close':'badge-wrong'}">${notePerfect?'✓ note':noteClose?'~ note':'✗ note'}</div>`:''}
+        </div>
+      </div>`;
+    }).join('')}
+    <div class="divider"></div>
+    <div class="stack">
+      <button class="btn btn-secondary" onclick="newRound()">🔄 Nouveau thème (mêmes joueurs)</button>
+      <button class="btn btn-outline" onclick="restart()">🏠 Recommencer</button>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// DRAG & DROP
+// ═══════════════════════════════════════════════════════════
+let _dragIdx=null;
+function initDrag(){
+  const list=document.getElementById('rank-list');if(!list)return;
+  let touchItem=null,touchOrigIdx=null;
+  list.querySelectorAll('.rank-item').forEach(item=>{
+    item.addEventListener('dragstart',e=>{_dragIdx=parseInt(item.dataset.idx);setTimeout(()=>item.classList.add('dragging'),0)});
+    item.addEventListener('dragend',()=>{item.classList.remove('dragging');list.querySelectorAll('.rank-item').forEach(i=>i.classList.remove('drag-over'))});
+    item.addEventListener('dragover',e=>{e.preventDefault();const oi=parseInt(item.dataset.idx);if(_dragIdx===null||_dragIdx===oi)return;list.querySelectorAll('.rank-item').forEach(i=>i.classList.remove('drag-over'));item.classList.add('drag-over')});
+    item.addEventListener('drop',e=>{e.preventDefault();const oi=parseInt(item.dataset.idx);if(_dragIdx===null||_dragIdx===oi)return;moveItem(_dragIdx,oi);_dragIdx=null});
+    item.addEventListener('touchstart',e=>{touchItem=item;touchOrigIdx=parseInt(item.dataset.idx);item.style.opacity='.6'},{passive:true});
+    item.addEventListener('touchmove',e=>{
+      e.preventDefault();const y=e.touches[0].clientY;
+      list.querySelectorAll('.rank-item').forEach(el=>{
+        const rect=el.getBoundingClientRect();
+        if(y>=rect.top&&y<=rect.bottom&&el!==touchItem){list.querySelectorAll('.rank-item').forEach(i=>i.classList.remove('drag-over'));el.classList.add('drag-over')}
+      });
+    },{passive:false});
+    item.addEventListener('touchend',e=>{
+      if(touchItem)touchItem.style.opacity='1';
+      const y=e.changedTouches[0].clientY;
+      list.querySelectorAll('.rank-item').forEach(el=>{
+        const rect=el.getBoundingClientRect();
+        if(y>=rect.top&&y<=rect.bottom&&el!==touchItem){moveItem(touchOrigIdx,parseInt(el.dataset.idx))}
+        el.classList.remove('drag-over');
+      });
+      touchItem=null;touchOrigIdx=null;
+    });
+  });
+}
+function moveItem(fromIdx,toIdx){const o=[...S.rankOrder];const[item]=o.splice(fromIdx,1);o.splice(toIdx,0,item);set({rankOrder:o})}
+
+// ═══════════════════════════════════════════════════════════
+// ACTIONS
+// ═══════════════════════════════════════════════════════════
+function addPlayer(){const n=S.nameInput.trim();if(!n||S.players.includes(n)||S.players.length>=10)return;S.players=[...S.players,n];S.nameInput='';render();document.getElementById('ni')?.focus()}
+function removePlayer(name){S.players=S.players.filter(p=>p!==name);render()}
+function goTheme(){set({phase:'theme',theme:'',customTheme:''})}
+function genTheme(){set({theme:getRandTheme()})}
+function useCustomTheme(){const t=S.customTheme.trim();if(!t)return;set({theme:t})}
+function startWriting(){const nl=assignNotes(S.players.length);const notes={};S.players.forEach((p,i)=>notes[p]=nl[i]);set({notes,answers:{},writerIdx:0,phase:'prewrite'})}
+function submitAnswer(){
+  const txt=S.answerInput.trim();if(!txt)return;
+  const newAns={...S.answers,[S.players[S.writerIdx]]:txt};S.answers=newAns;S.answerInput='';
+  if(S.writerIdx+1<S.players.length){set({writerIdx:S.writerIdx+1,phase:'prewrite',showNote:false})}
+  else{const rankerIdx=Math.floor(Math.random()*S.players.length);set({rankerIdx,rankOrder:shuffle([...S.players]),noteGuesses:{},phase:'prerank'})}
+}
+function startRanking(){set({phase:'rank',noteGuesses:{}})}
+function pickNote(name,n){
+  const ng={...S.noteGuesses,[name]:n};
+  set({noteGuesses:ng});
+}
+function submitRanking(){set({phase:'results'})}
+function newRound(){set({phase:'theme',theme:'',customTheme:'',answers:{},notes:{},rankOrder:[],writerIdx:0,answerInput:'',showNote:false,noteGuesses:{}})}
+function restart(){set({phase:'setup',players:[],nameInput:'',theme:'',customTheme:'',notes:{},answers:{},writerIdx:0,answerInput:'',showNote:false,rankOrder:[],rankerIdx:0,noteGuesses:{}})}
+
+// ═══════════════════════════════════════════════════════════
+// PWA
+// ═══════════════════════════════════════════════════════════
+(function(){
+  function makeIcon(sz){const c=document.createElement('canvas');c.width=sz;c.height=sz;const ctx=c.getContext('2d');const r=sz*.22;ctx.fillStyle='#0096C7';ctx.beginPath();ctx.moveTo(r,0);ctx.lineTo(sz-r,0);ctx.quadraticCurveTo(sz,0,sz,r);ctx.lineTo(sz,sz-r);ctx.quadraticCurveTo(sz,sz,sz-r,sz);ctx.lineTo(r,sz);ctx.quadraticCurveTo(0,sz,0,sz-r);ctx.lineTo(0,r);ctx.quadraticCurveTo(0,0,r,0);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.font=`900 ${sz*.44}px Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('1↑',sz/2,sz*.52);return c.toDataURL('image/png')}
+  const i192=makeIcon(192),i512=makeIcon(512);
+  const manifest={name:'Le Classement',short_name:'Le Classement',description:'Qui mérite vraiment sa note ?',start_url:'./index.html',display:'standalone',background_color:'#EFF9FF',theme_color:'#0096C7',orientation:'portrait-primary',icons:[{src:i192,sizes:'192x192',type:'image/png',purpose:'any maskable'},{src:i512,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+  const link=document.createElement('link');link.rel='manifest';link.href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'}));document.head.appendChild(link);
+  const il=document.createElement('link');il.rel='apple-touch-icon';il.href=i192;document.head.appendChild(il);
+  if('serviceWorker' in navigator){const sw=`const C='lc-v2';self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(clients.claim()));self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok){const cl=res.clone();caches.open(C).then(c=>c.put(e.request,cl))}return res}).catch(()=>caches.match('./index.html'))))})`;navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'application/javascript'})),{scope:'./'}).catch(()=>{})}
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();S.installPrompt=e;set({showInstall:true})});
+  window.addEventListener('appinstalled',()=>set({showInstall:false}));
+})();
+
+render();
+</script>
+</body>
+</html>
